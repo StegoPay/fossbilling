@@ -17,8 +17,9 @@ Requires FOSSBilling 0.8 or later and PHP's `bcmath` and `curl` extensions.
    for example `https://billing.example.com/ipn.php?gateway_id=3`. Test and live webhooks can share it.
 5. Pay a test invoice, check it turns Paid, then add your live keys and turn test mode off.
 
-Customers see the payment method as **Cryptocurrency** (you can rename it with the gateway's title). Nothing on
-your invoice pages names StegoPay; the checkout page they are sent to is StegoPay's hosted checkout.
+Customers see the payment method as **Cryptocurrency** (you can rename it with the gateway's title). Under the pay
+button there is a small, muted "Powered by StegoPay" line that links to stegopay.com; it is on by default, and *Powered
+by: No* hides it. The checkout page they are sent to is StegoPay's hosted checkout.
 
 ## Settings
 | Setting | |
@@ -27,6 +28,7 @@ your invoice pages names StegoPay; the checkout page they are sent to is StegoPa
 | Live / test webhook signing secret | From the webhook you set up in step 4. |
 | Test mode | FOSSBilling's own switch on the gateway page: which keys are used to start payments. |
 | Accept late payments | Yes (default): pay the invoice when the full amount arrives after the 30-minute price quote ran out. No: such payments are only logged for you to check. |
+| Powered by | Yes (default): the small "Powered by StegoPay" line under the pay button. No: hidden. |
 
 ## Currencies
 Payments are priced in US dollars, converted with the rates in **System > Currencies**, so **USD must be set up

@@ -74,13 +74,18 @@ class Payment_Adapter_Cryptocurrency
                         . 'No: such payments are only logged, for you to check.',
                     'multiOptions' => ['1' => 'Yes', '0' => 'No'],
                 ]],
+                'powered_by' => ['radio', [
+                    'label' => 'Powered by',
+                    'description' => 'Show a small "Powered by StegoPay" line under the pay button. On until you choose No.',
+                    'multiOptions' => ['1' => 'Yes', '0' => 'No'],
+                ]],
             ],
         ];
     }
 
     /**
-     * The invoice's payment page: starts (or reuses) the checkout and sends the customer there.
-     * Nothing here names the payment company: customers only see the merchant.
+     * The invoice's payment page: starts (or reuses) the checkout and sends the customer there. Under the button, a
+     * small "Powered by StegoPay" line unless the merchant switched it off.
      */
     public function getHtml($api_admin, int $invoice_id, bool $subscription): string
     {
@@ -95,6 +100,7 @@ class Payment_Adapter_Cryptocurrency
         $js = json_encode($url, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES);
         return '<p>You will be taken to a secure page to pay this invoice in cryptocurrency.</p>'
             . '<p><a class="btn btn-primary" href="' . $h($url) . '">Pay with cryptocurrency</a></p>'
+            . Logic::poweredBy($s)   // fixed HTML, or ''
             . (empty($this->config['auto_redirect']) ? '' : '<script>window.location.href = ' . $js . ';</script>');
     }
 

@@ -76,6 +76,8 @@ $t('fb config: keys are secret, one-time payments only, required per mode', func
         eq($c['form'][$f][1]['required_when']['test_mode'], strpos($f, 'test_') === 0, $f);
     }
     eq(array_keys($c['form']['accept_late'][1]['multiOptions']), [1, 0]);
+    eq(array_keys($c['form']['powered_by'][1]['multiOptions']), [1, 0]);
+    eq(stripos($c['form']['powered_by'][1]['label'] . $c['form']['powered_by'][1]['description'], 'Powered by StegoPay') !== false, true);
 });
 
 $t('fb constructor: refuses to build without the active mode\'s keys', function () {
@@ -86,10 +88,10 @@ $t('fb constructor: refuses to build without the active mode\'s keys', function 
     new Payment_Adapter_Cryptocurrency(['test_mode' => 0, 'test_api_key' => '', 'test_webhook_secret' => ''] + FB_CONFIG);   // live keys are enough in live mode
 });
 
-$t('fb pay page: EUR 46.00 invoice -> USD 50.00 payment with FOSSBilling\'s rates, redirect, no brand', function () {
+$t('fb pay page: EUR 46.00 invoice -> USD 50.00 payment with FOSSBilling\'s rates, redirect, no brand with "Powered by" off', function () {
     [$di, $db, $dbal] = fb_world();
     $api = new FakeApi();
-    $html = fb_adapter($di, $api, ['auto_redirect' => true])->getHtml(null, 42, false);
+    $html = fb_adapter($di, $api, ['auto_redirect' => true, 'powered_by' => '0'])->getHtml(null, 42, false);
     $body = $api->calls[0][2];
     eq($body['amount_usd'], '50.00');
     eq($body['metadata'], ['source' => 'fossbilling', 'invoice_id' => 42, 'amount' => '46.00', 'currency' => 'EUR']);
@@ -102,6 +104,17 @@ $t('fb pay page: EUR 46.00 invoice -> USD 50.00 payment with FOSSBilling\'s rate
     $again = fb_adapter($di, $api)->getHtml(null, 42, false);
     ok(strpos($again, 'pay_000001') !== false && strpos($again, '<script') === false, 'reuse / no auto redirect');
     eq(count($api->calls), 2);   // one create, one re-read
+});
+
+$t('fb pay page: the small "Powered by StegoPay" line under the button, on by default (also when never saved)', function () {
+    $line = Logic::poweredBy(['powered_by' => true]);
+    foreach ([[], ['powered_by' => '1']] as $over) {
+        [$di] = fb_world();
+        $html = fb_adapter($di, new FakeApi(), $over)->getHtml(null, 42, false);
+        ok(strpos($html, 'Pay with cryptocurrency</a></p>' . $line) !== false, $html);
+    }
+    [$di] = fb_world();
+    ok(strpos(fb_adapter($di, new FakeApi(), ['powered_by' => '0'])->getHtml(null, 42, false), 'Powered by') === false, 'switched off');
 });
 
 $t('fb pay page: rates relative to another default currency; no USD currency -> message, logged', function () {
