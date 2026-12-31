@@ -23,4 +23,4 @@ curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLO
     CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'X-Stego-Timestamp: ' . $ts,
                            'X-Stego-Signature: ' . hash_hmac('sha256', $ts . '.' . $body, $secret)]]);
 $out = curl_exec($ch);
-echo curl_getinfo($ch, CURLINFO_RESPONSE_CODE), ' ', $out === false ? curl_error($ch) : trim(substr($out, 0, 400)), "\n";
+echo curl_getinfo($ch, CURLINFO_RESPONSE_CODE), ' ', $out === false ? curl_error($ch) : substr(trim($out), -300), "\n";
